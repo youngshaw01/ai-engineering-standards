@@ -22,6 +22,7 @@ export const LAYER0_LAYOUT = [
   "templates/change",
   "templates/bootstrap",
   "templates/adapters",
+  "templates/nested",
   "src/init.mjs",
   "src/adopt.mjs",
   "src/validate.mjs",

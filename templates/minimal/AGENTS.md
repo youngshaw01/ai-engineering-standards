@@ -46,7 +46,7 @@
 
 - 配置与工作区：[`.harness/project.yaml`](.harness/project.yaml) · [`.harness/README.md`](.harness/README.md) · [`changes/README.md`](.harness/workspace/changes/README.md)
 - 规则与知识：[`docs/rules/README.md`](docs/rules/README.md) · [`charter.md`](docs/rules/charter.md) · [`docs/knowledge/README.md`](docs/knowledge/README.md)
-- 标准库（本地路径见 `standards.location`）：`contract/harness-contract.md`、`templates/change/`、`.trae/skills/`
+- 标准库（本地路径见 `standards.location`）：`contract/harness-contract.md`、`templates/change/`、`templates/nested/AGENTS.md`（大项目模块级按需）、`.trae/skills/`
 
 ## Gotchas
 

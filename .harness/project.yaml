@@ -4,7 +4,7 @@ displayName: "AI Engineering Standards"
 vcs: git
 standards:
   repository: ai-engineering-standards
-  version: "3.32.0"
+  version: "3.33.0"
   contract: contract/harness-contract.md
   location: "."
 adoptedAt: "2026-10-13"

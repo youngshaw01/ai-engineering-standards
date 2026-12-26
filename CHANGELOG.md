@@ -1,5 +1,22 @@
 # Changelog
 
+## [3.33.0] - 2026-12-26
+
+### Added
+
+- 契约 §8 新增 `### 8.1 嵌套 AGENTS.md（monorepo 模块级，按需）`：何时建立/何时不建判据、写法与继承声明、禁止重复根规则、只增不冲突（工具合并差异）、冲突走 `NEEDS_DECISION`、必需章节只强制根、嵌套文件仍受 `AGENTS_TOO_LONG`/`AGENTS_LINK_DEAD` 检查
+- 新增 `templates/nested/AGENTS.md` 模块级模板（继承声明 + 模块职责/命令/局部边界/局部 Gotchas/局部文档；不使用双花括号大写占位符，不自动写入消费项目）；契约 §2 布局树与 `LAYER0_LAYOUT` 登记 `templates/nested`
+- `templates/minimal/AGENTS.md` 的 `Map` 与 `README.md` 同步嵌套指引
+
+### Tests
+
+- `tests/agents-md.test.mjs` 新增 §8.1 指引/模板断言与「模板复制到 `packages/billing/AGENTS.md` 后 `validate --strict` 通过」用例
+
+### Notes
+
+- 变更单元：`.harness/workspace/archive/20261226-docs-nested-agents-guidance-001/`
+- 设计依据：`docs/superpowers/specs/2026-12-26-nested-agents-guidance-design.md`、`docs/superpowers/plans/2026-12-26-nested-agents-guidance.md`
+
 ## [3.32.0] - 2026-12-26
 
 ### Added

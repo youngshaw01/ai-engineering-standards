@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { makeV3Project, validate, codes, run, root } from "./helpers.mjs";
-import { TEMPLATE_FILES } from "../src/lib/paths.mjs";
+import { TEMPLATE_FILES, LAYER0_LAYOUT } from "../src/lib/paths.mjs";
 
 const PROPOSAL_AC = "# Proposal\n\n## 验收标准\n\n- [ ] AC-1：ok\n- [ ] AC-2：ok\n";
 
@@ -26,6 +26,44 @@ test("init generates standard AGENTS.md and charter starter; strict passes", () 
     const val = validate(tmp, ["--strict"]);
     assert.equal(val.status, 0, val.stdout);
     assert.deepEqual(codes(val.report, "warning"), []);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("nested AGENTS.md guidance (§8.1) and module template are shipped", () => {
+  const contract = fs.readFileSync(path.join(root, "contract/harness-contract.md"), "utf8");
+  const section = contract.slice(contract.indexOf("## 8. AGENTS.md"), contract.indexOf("## 9. project.yaml"));
+  for (const needle of [
+    "### 8.1 嵌套 `AGENTS.md`",
+    "何时建立",
+    "何时不建",
+    "只增不冲突",
+    "NEEDS_DECISION",
+    "templates/nested/AGENTS.md",
+    "必需章节",
+    "AGENTS_TOO_LONG",
+  ]) {
+    assert.ok(section.includes(needle), `contract §8.1 missing '${needle}'`);
+  }
+  const tplPath = path.join(root, "templates/nested/AGENTS.md");
+  assert.ok(fs.existsSync(tplPath));
+  const tpl = fs.readFileSync(tplPath, "utf8");
+  for (const needle of ["本文件仅追加", "继承根", "## 模块职责", "## 模块命令", "## 局部边界", "## 局部 Gotchas", "## 局部文档"]) {
+    assert.ok(tpl.includes(needle), `nested template missing '${needle}'`);
+  }
+  assert.doesNotMatch(tpl, /\{\{[A-Z][A-Z0-9_]*\}\}/, "nested template must not use {{UPPER_CASE}} placeholders");
+  assert.ok(LAYER0_LAYOUT.includes("templates/nested"));
+});
+
+test("nested module AGENTS.md copied from template passes strict validation", () => {
+  const tmp = makeV3Project("aes-nested-tpl-");
+  try {
+    const mod = path.join(tmp, "packages/billing");
+    fs.mkdirSync(mod, { recursive: true });
+    fs.copyFileSync(path.join(root, "templates/nested/AGENTS.md"), path.join(mod, "AGENTS.md"));
+    const val = validate(tmp, ["--strict"]);
+    assert.equal(val.status, 0, val.stdout);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

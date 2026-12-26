@@ -77,6 +77,7 @@ node src/validate.mjs --project /path/to/repo --strict
   - `VERIFY_CONCLUSION_MISSING` / `VERIFY_EVIDENCE_MISSING`（进行中或归档日期前缀 ≥ `20261226` 的 change）；`ARCHIVE_TASKS_UNCHECKED`（同范围归档 change）；
   - `DOC_DEAD_LINK`（`README.md`、`docs/knowledge/`、`docs/rules/` 的相对 markdown 链接）；AI 适配层红线 2 扩展至 `GEMINI.md` 与 `.github/copilot-instructions.md`。
 - `--garden` 新增 `GARDEN_RETRO_AI_REVIEW_MISSING`（archived change 的 `retro.md` 缺 `## AI 协作复盘`）。
+- **大项目 / monorepo**：按需为模块建立嵌套 `AGENTS.md`（只追加局部规则、不重复根，粒度以顶层 app/package/service 为主）；建立判据、写法与冲突处理见契约 §8.1，可复制模板 `templates/nested/AGENTS.md`（`init`/`adopt` 不自动生成）。
 - 升级步骤见 `contract/migration-guide.md` §4。
 
 ## 参数与退出码

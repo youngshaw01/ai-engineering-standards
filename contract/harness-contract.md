@@ -1,6 +1,6 @@
 # Harness Contract v3
 
-> **版本**：`3.32.0`（通用 AGENTS.md 规格、验证/归档安全编辑底线、文档死链与适配层扩容；配置 Schema 仍为 `schemaVersion 3.0.0`）  
+> **版本**：`3.33.0`（新增嵌套 AGENTS.md 模块级指引与模板；配置 Schema 仍为 `schemaVersion 3.0.0`）  
 > **配置 Schema**：[`project-config.schema.json`](project-config.schema.json)（校验解析后的对象）  
 > **接入**：[`adoption-contract.md`](adoption-contract.md) · **v2 → v3 升级**：[`migration-guide.md`](migration-guide.md)
 
@@ -40,7 +40,8 @@ ai-engineering-standards/
 │   ├── minimal/                     # 消费项目骨架模板
 │   ├── change/                      # 变更单元产物模板（proposal/tasks/design/verify）
 │   ├── bootstrap/                   # 初始知识梳理流水线（标准库内读取，不复制进项目）
-│   └── adapters/                    # 薄 AI 规则适配层指针模板（adopt 预检引用，不自动写入）
+│   ├── adapters/                    # 薄 AI 规则适配层指针模板（adopt 预检引用，不自动写入）
+│   └── nested/                      # 嵌套 AGENTS.md 模块级模板（按需手动复制，不自动写入）
 ├── src/init.mjs | adopt.mjs | validate.mjs
 ├── src/lib/                        # 校验/模板/红线等内部库
 ├── examples/new-project/ | existing-project/
@@ -291,8 +292,17 @@ docs/
   5. `## Map`：指向 `.harness/project.yaml`、`.harness/workspace/changes/README.md`、`docs/knowledge/README.md`、`docs/rules/README.md`；存在 `docs/rules/charter.md` 时指向它（可选：README / 标准库契约 / 模板）。
 - **不得**：复制 `harness-contract.md` 正文或标准树；写仓库概览、目录清单、长教程（应链接到 `docs/knowledge/` 等）；由 LLM 未经人工审校整文件自动生成（可由 `/init` 类工具生成草稿，须人工裁剪）。
 - **长度**：SHOULD 50–120 行；超过 **120 行**报 warning `AGENTS_TOO_LONG`（非 error；§7「≤120 行」按本口径执行）。
-- **嵌套 `AGENTS.md`**（monorepo）：仅允许在子目录**追加**局部规则，不得与根入口冲突；根入口保持全局规则唯一来源；每个 `AGENTS.md` 同样受 `AGENTS_TOO_LONG` 与 `AGENTS_LINK_DEAD` 约束。
 - **机器校验**（warning，`--strict` 失败；§12）：`AGENTS_MISSING_SECTION`、`AGENTS_VALIDATE_CMD_MISSING`、`AGENTS_TOO_LONG`、`AGENTS_LINK_DEAD`（相对 markdown 链接目标须存在；跳过 http/https/mailto/锚点/绝对路径/含模板占位符）。`adopt` / `init` 预检 `preflight.agentsMd` 复用同一检查，不改写已有 `AGENTS.md`。
+
+### 8.1 嵌套 `AGENTS.md`（monorepo 模块级，按需）
+
+大项目**按需**为模块建立嵌套 `AGENTS.md`，不是每个模块都建；根 `AGENTS.md` 仍是全局规则唯一来源。模板：`templates/nested/AGENTS.md`（手动复制到模块目录；`init`/`adopt` 不自动生成）。
+
+- **何时建立**（满足任一）：模块有独立的构建/测试/lint/包管理器或技术栈；模块有局部不变量或禁区（计费、权限、迁移、生成物、敏感路径等）；模块有局部知识/技能入口；AI 在该目录反复犯错（同一错误第二次再写）。粒度以 monorepo 顶层 app/package/service 为主，不逐目录复制。
+- **何时不建**：只是目录介绍/API 清单（放 `docs/knowledge/` 或 README）；与根规则相同（不复制）；多步流程或专项角色（放 skills / 子 agent）；可被 lint 或校验器表达的规则（优先机器检查）。
+- **写法**：开头声明继承关系（示例：`本文件仅追加 <path> 局部规则，继承根 AGENTS.md；冲突以根为准并停下报告`）；只写模块职责一行、模块命令（带完整参数）、局部边界（`Ask first` / `Never`）、局部 Gotchas（≤5）、局部文档入口；**不重复**根 `Workflow`、全局 `Boundaries`、契约正文或仓库概览；建议 20–60 行；根 `Map` 可列主要模块入口索引。
+- **只增不冲突**：不同工具的合并语义不同（Copilot 就近优先、Codex 从根向下拼接且后者覆盖、OpenCode 合并但不解决冲突），嵌套文件不得重写全局规则，否则会产生工具间行为差异；冲突时按 §4.3 停下并记录 `NEEDS_DECISION`。
+- **机器校验**：必需章节（`Commands` / `Workflow` / `Boundaries` / `Map`）只强制根 `AGENTS.md`；嵌套文件同样受 `AGENTS_TOO_LONG`（>120 warning）与 `AGENTS_LINK_DEAD` 检查。
 
 ## 9. project.yaml
 

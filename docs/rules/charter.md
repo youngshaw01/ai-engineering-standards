@@ -58,3 +58,4 @@
 | 2026-12-17 | docs-p3-ai-disclosure-readonly-001 | Top20 增强：契约 §11.1 增 AI 贡献披露口径；§4.2 增生成物只读声明并落示例 README |
 | 2026-12-17 | feature-p3-sensitive-scan-001 | Top20 增强：新增高置信度敏感信息/密钥扫描校验（`SENSITIVE_DATA_FOUND`，消费 warning / Layer 0 error），契约 §12 登记 |
 | 2026-12-26 | feature-agents-md-safety-floor-001 | 通用 AGENTS.md 规格与安全编辑底线：AGENTS 校验、verify/tasks 底线、文档死链、适配层扩容、charter 起始模板（v3.32.0） |
+| 2026-12-26 | docs-nested-agents-guidance-001 | 嵌套 AGENTS.md 模块级指引（契约 §8.1）与模板 `templates/nested/AGENTS.md`（v3.33.0） |
