@@ -4,12 +4,12 @@
 
 ## Why
 
-ITS 复盘 §4-2 / PayNow 复盘 §7-1 遗留：adoption-contract §4.1 目前只记 MPOC r16389/r16390 **损坏**实证，约定确立后的**通过**实证（ITS r16392/r16393、PayNow r16394/r16395，均 `--xml` 字节级验证）未入契约，证据链不完整。
+Project-B 复盘 §4-2 / Project-C 复盘 §7-1 遗留：adoption-contract §4.1 目前只记 Project-A r16389/r16390 **损坏**实证，约定确立后的**通过**实证（Project-B r16392/r16393、Project-C r16394/r16395，均 `--xml` 字节级验证）未入契约，证据链不完整。
 
 ## What Changes
 
 - `contract/adoption-contract.md` §4.1：新增「验证通过记录」条目（两项目四次提交，覆盖多行中文消息、`--targets` 批量提交 22 paths、move 调度混合场景）。
-- ITS/PayNow 复盘对应遗留项状态改为「已补」（闭环追溯）。
+- Project-B/Project-C 复盘对应遗留项状态改为「已补」（闭环追溯）。
 
 ## Out of Scope
 

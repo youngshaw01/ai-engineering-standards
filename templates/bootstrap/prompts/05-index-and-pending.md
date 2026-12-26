@@ -1,6 +1,6 @@
 # 阶段 5 — 索引、交叉链接、待确认汇总
 
-输入：`docs/knowledge/` 下所有阶段产物和 `.harness/workspace/changes/docs-knowledge-bootstrap-001/STATUS.md`。
+输入：`docs/knowledge/` 下所有阶段产物和 `.harness/workspace/changes/docs-knowledge-bootstrap-{NNN}/STATUS.md`。
 输出：完善 `docs/knowledge/README.md`、`docs/knowledge/_pending.md`、`docs/knowledge/_manifest.yaml`，并修复允许范围内的文档链接。
 
 README 必须包含：

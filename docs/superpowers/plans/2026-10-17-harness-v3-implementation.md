@@ -9,8 +9,8 @@
 1. `node --test tests/*.test.mjs` 全绿
 2. `node src/validate.mjs`（Layer 0 自检）退出码 0
 3. `node src/validate.mjs --project . --strict`（Layer 0 自举）退出码 0
-4. MPOC：`validate --project <mpoc> --strict` 退出码 0
-5. MPOC：至少 1 个真实变更走完 proposal → tasks → 实现 → verify → archive 全流程
+4. Project-A：`validate --project <project-a> --strict` 退出码 0
+5. Project-A：至少 1 个真实变更走完 proposal → tasks → 实现 → verify → archive 全流程
 6. 试点复盘输出，契约缺陷已修订回 Layer 0
 
 ## 规模披露（用户 L1 规则要求）
@@ -35,7 +35,7 @@ Phase 1–4 涉及约 35 个文件（新增约 25 个模板/测试文件，约 2
 |---|---|
 | `contract/harness-contract.md` | 升级 v3.0.0：§3 消费项目布局加入 `workspace/changes/`、`workspace/archive/`、`docs/knowledge/`、`docs/rules/`；新增 §workspace 工作流契约（change-id 命名、产物分级、生命周期、changelog 回流）；新增 §知识/规则落位标准（含 5.1.1 changelog 约定、5.1.2 bootstrap 可选阶段）；红线四条；§9 校验规则改为 error/warning 分级表；§8 生命周期表加 v2→v3 升级行 |
 | `contract/adoption-contract.md` | §3 v1 残留表后追加一行指引：v2 → v3 升级见 `migration-guide.md` |
-| `contract/migration-guide.md`（新增） | v2→v3 升级手册：通用步骤（adopt --dry-run → 人工升级 project.yaml schemaVersion → validate --report 迭代）；三类项目画像（MPOC 零包袱型 / ITS 轻度自造型 / PayNow 重度 v1 遗产型）各自的分层处置清单 |
+| `contract/migration-guide.md`（新增） | v2→v3 升级手册：通用步骤（adopt --dry-run → 人工升级 project.yaml schemaVersion → validate --report 迭代）；三类项目画像（Project-A 零包袱型 / Project-B 轻度自造型 / Project-C 重度 v1 遗产型）各自的分层处置清单 |
 
 ### 1.3 模板升级（templates/minimal/）
 
@@ -155,26 +155,26 @@ LAYER0_LAYOUT → 追加 contract/migration-guide.md、templates/change、templa
 
 ---
 
-## Phase 5：MPOC 试点（SVN 项目，全程本地、不自动 svn commit）
+## Phase 5：Project-A 试点（SVN 项目，全程本地、不自动 svn commit）
 
-目标：`D:\document\svn\posp\sysdev\MPOC-AM\java\branchs\feature-20260714-pci-remove-modules`
+目标：`<svn-workspace>`
 
 | 步骤 | 操作 | 验证 | 保护点 |
 |---|---|---|---|
-| 5.1 | `validate --project <mpoc> --report text` 基线差距 | 输出含 schemaVersion 2.0.0 error + 缺结构 error | 只读 |
+| 5.1 | `validate --project <project-a> --report text` 基线差距 | 输出含 schemaVersion 2.0.0 error + 缺结构 error | 只读 |
 | 5.2 | `adopt --dry-run` 审阅后执行（生成 v3 骨架；project.yaml/README/AGENTS 冲突跳过） | 生成清单 = dry-run | 新增文件本地可回退 |
 | 5.3 | `project.yaml` 手工升级 `schemaVersion: 3.0.0` | `validate --report` schema error 消失 | 单文件编辑 |
-| 5.4 | `AGENTS.md` 定制（MPOC 构建命令、PCI 引用、knowledge/rules 指向）；`AI_RULES.md` 转薄指针 | ≤120 行、无厚副本特征 | ⚠️ **AI_RULES.md 属用户保护文件（L0 0.5），修改前需用户逐项确认** |
-| 5.5 | 知识平移：`mpoc/docs/ai-knowledge/*` → `docs/knowledge/`（changelog 登记来源 `bootstrap`、README 索引）；原位置删除 | 索引可导航、原位置无残留 | ⚠️ **删除操作需用户确认（L1）**；SVN 历史可回溯 |
-| 5.6 | `validate --project <mpoc> --strict` | 退出码 0 | — |
+| 5.4 | `AGENTS.md` 定制（Project-A 构建命令、PCI 引用、knowledge/rules 指向）；`AI_RULES.md` 转薄指针 | ≤120 行、无厚副本特征 | ⚠️ **AI_RULES.md 属用户保护文件（L0 0.5），修改前需用户逐项确认** |
+| 5.5 | 知识平移：`project-a/docs/ai-knowledge/*` → `docs/knowledge/`（changelog 登记来源 `bootstrap`、README 索引）；原位置删除 | 索引可导航、原位置无残留 | ⚠️ **删除操作需用户确认（L1）**；SVN 历史可回溯 |
+| 5.6 | `validate --project <project-a> --strict` | 退出码 0 | — |
 | 5.7 | 选真实小变更走全流程（proposal → tasks → 实现 → verify → archive） | 产物齐全、结构合规、负担可接受 | ⚠️ **svn commit 由用户执行**（`--encoding gbk`），AI 只准备提交清单 |
-| 5.8 | 试点复盘：负担数据、契约缺陷清单、ITS/PayNow 推广建议 | 复盘文档 | — |
+| 5.8 | 试点复盘：负担数据、契约缺陷清单、Project-B/Project-C 推广建议 | 复盘文档 | — |
 
 ---
 
 ## Phase 6：复盘与推广（后续会话，本计划不执行）
 
-试点缺陷修订回 Layer 0 → ITS（含 `.harness/knowledge/` 断链回填、自造布局迁移、AI_RULES.md 厚副本转化）→ PayNow（v1 遗产分层处置 + bootstrap 校验补缺）。
+试点缺陷修订回 Layer 0 → Project-B（含 `.harness/knowledge/` 断链回填、自造布局迁移、AI_RULES.md 厚副本转化）→ Project-C（v1 遗产分层处置 + bootstrap 校验补缺）。
 
 ---
 
@@ -185,7 +185,7 @@ LAYER0_LAYOUT → 追加 contract/migration-guide.md、templates/change、templa
 | schemaVersion const 升 3.0.0 后三个 v2 项目 validate 立即变红 | 预期行为（差距报告）；migration-guide 提供升级路径；error 文案含指引 |
 | 现有 CI/脚本依赖 validate 的 JSON 输出结构 | `--report` 默认 json 保持结构兼容，仅追加 `findings` 字段 |
 | 测试大面积更新引入回归 | Phase 3 一次性跑全套件；现有 10 个测试文件逐一迁移而非重写 |
-| MPOC 操作失误 | SVN 工作副本全部本地操作，`svn revert` / 删新增文件即回滚；不自动提交 |
+| Project-A 操作失误 | SVN 工作副本全部本地操作，`svn revert` / 删新增文件即回滚；不自动提交 |
 | Layer 0 git 误操作 | 所有 commit 点均先征求用户确认 |
 
 ## 验证命令汇总
@@ -196,8 +196,8 @@ node --test tests/*.test.mjs
 node src/validate.mjs
 node src/validate.mjs --project . --strict
 
-# Phase 5（MPOC）
-node <standards>/src/validate.mjs --project <mpoc> --report text
-node <standards>/src/adopt.mjs --project <mpoc> --dry-run
-node <standards>/src/validate.mjs --project <mpoc> --strict
+# Phase 5（Project-A）
+node <standards>/src/validate.mjs --project <project-a> --report text
+node <standards>/src/adopt.mjs --project <project-a> --dry-run
+node <standards>/src/validate.mjs --project <project-a> --strict
 ```

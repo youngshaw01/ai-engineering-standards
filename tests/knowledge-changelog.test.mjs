@@ -29,6 +29,34 @@ test("knowledge doc without changelog section warns; strict fails", () => {
   fs.rmSync(tmp, { recursive: true, force: true });
 });
 
+test("inline mention of changelog heading does not satisfy §5.2 (line anchored)", () => {
+  const tmp = makeV3Project("aes-kn-inline-");
+  fs.writeFileSync(
+    path.join(tmp, "docs/knowledge/database.md"),
+    "# DB\n\n变更记录见附录，本文未设置独立小节。\n",
+  );
+  const val = validate(tmp);
+  assert.ok(codes(val.report, "warning").includes("KNOWLEDGE_NO_CHANGELOG"));
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test("changelog section must contain header, separator and at least one data row", () => {
+  const tmp = makeV3Project("aes-kn-table-");
+  fs.writeFileSync(
+    path.join(tmp, "docs/knowledge/database.md"),
+    "# DB\n\n## 变更记录\n\n这里只有说明没有表格。\n",
+  );
+  const noTable = validate(tmp);
+  assert.ok(codes(noTable.report, "warning").includes("KNOWLEDGE_NO_CHANGELOG"));
+  fs.writeFileSync(
+    path.join(tmp, "docs/knowledge/database.md"),
+    "# DB\n\n## 变更记录\n\n| 日期 | 来源 change-id | 摘要 |\n| --- | --- | --- |\n",
+  );
+  const noData = validate(tmp);
+  assert.ok(codes(noData.report, "warning").includes("KNOWLEDGE_NO_CHANGELOG"));
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
 test("knowledge doc with changelog section passes strict", () => {
   const tmp = makeV3Project("aes-kn-ok-");
   fs.writeFileSync(

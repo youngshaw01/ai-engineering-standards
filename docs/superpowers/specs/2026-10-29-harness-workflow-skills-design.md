@@ -32,7 +32,7 @@ Layer 0 与消费项目在变更推进中反复执行同一批 SOP：变更单�
 
 ### 2.1 事实核验
 
-- 本仓库版本控制为 **git**（`origin/main`，提交风格为 Conventional Commits：`feat:` / `fix:` / `docs:` / `chore:` / `refactor:` / `test:`）；SVN 两段式提交与 GBK 编码实践属**消费项目**（ITS/PayNow/MPOC）。
+- 本仓库版本控制为 **git**（`origin/main`，提交风格为 Conventional Commits：`feat:` / `fix:` / `docs:` / `chore:` / `refactor:` / `test:`）；SVN 两段式提交与 GBK 编码实践属**消费项目**（Project-B/Project-C/Project-A）。
 - Trae 官方支持项目级 skill，路径 `<项目>/.trae/skills/`（来源：Trae 官方文档 `docs.trae.ai/ide/skills`）。
 - `.gitignore` 未忽略 `.trae/`，skill 可随 git 版本化评审。
 - 契约 §3.3 禁止路径为 `.harness/skills/` 等，**不含** `.trae/`；红线 1 扫描面为 `docs/` 下标准树签名子目录，**不含** `.trae/`（实施时以实测复核）。
@@ -42,7 +42,7 @@ Layer 0 与消费项目在变更推进中反复执行同一批 SOP：变更单�
 ### 3.1 落位
 
 ```
-d:\project_ai\person\ai-engineering-standards\
+<standards-checkout>\
 └── .trae/skills/
     ├── harness-change/SKILL.md
     ├── harness-vcs/SKILL.md
@@ -56,7 +56,7 @@ d:\project_ai\person\ai-engineering-standards\
 | skill | 触发时机 | 步骤骨架 | 引用（SSOT，不抄正文） |
 |---|---|---|---|
 | `harness-change` | 创建 / 推进 / 归档一个变更单元 | explore → 建 `{type}-{slug}-{NNN}` → proposal（`AC-<n>` 编号）+ tasks → 实现勾选 → verify（逐条引用 AC ID）→ archive（`{YYYYMMDD}-` 前缀，日期取创建日）→ retro → 知识回流登记"变更记录" | 契约 §4.1/§4.2/§4.3/§4.4/§5.2；`templates/change/*` |
-| `harness-vcs` | 提交前 | 读 `project.yaml → vcs` 分派：<br>**git**：Conventional Commits；禁 `git add -A`/`git add .`，按文件名 add；高危操作（force/reset/rebase/delete/merge）需确认；用户明确提交指令后直接执行不二次确认<br>**svn**：两段式提交（第一段主体+归档，第二段回填版本号）；`-F <UTF-8 文件> --encoding UTF-8`；`svn log --xml` 字节级校验中文日志；E155040 混合版本处置、E200009 move 一致性批次；禁止整工作副本 update | `contract/adoption-contract.md` §4.1；`docs/superpowers/retros/2026-10-17-paynow-migration-retro.md` |
+| `harness-vcs` | 提交前 | 读 `project.yaml → vcs` 分派：<br>**git**：Conventional Commits；禁 `git add -A`/`git add .`，按文件名 add；高危操作（force/reset/rebase/delete/merge）需确认；用户明确提交指令后直接执行不二次确认<br>**svn**：两段式提交（第一段主体+归档，第二段回填版本号）；`-F <UTF-8 文件> --encoding UTF-8`；`svn log --xml` 字节级校验中文日志；E155040 混合版本处置、E200009 move 一致性批次；禁止整工作副本 update | `contract/adoption-contract.md` §4.1；`docs/superpowers/retros/2026-10-17-project-c-migration-retro.md` |
 | `harness-flow` | 想"按 harness 流程走一遍" | 见 §3.3 编排 | `harness-change` + `harness-vcs` + 契约 §11 命令表 |
 
 ### 3.3 flow 编排逻辑（单 Agent 顺序执行）

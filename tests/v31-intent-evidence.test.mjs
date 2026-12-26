@@ -11,7 +11,7 @@ const arDir = (tmp, ...rel) => T(tmp, ".harness/workspace/archive", ...rel);
 const PROPOSAL_AC = "# Proposal — feature-x-001\n\n## 验收标准\n\n- [ ] AC-1：上传成功后 3 秒内进入剪辑态\n- [ ] AC-2：超时自动取消并保留草稿\n";
 const PROPOSAL_NO_AC = "# Proposal — feature-x-001\n\n## 验收标准\n\n- [ ] 上传成功\n";
 const VERIFY_NO_AC = "# Verify — feature-x-001\n\n## 结论\n\n通过\n";
-const VERIFY_AC = "# Verify — feature-x-001\n\n## 人工核查\n\n| AC-1 | 通过 | log |\n| AC-2 | 通过 | log |\n";
+const VERIFY_AC = "# Verify — feature-x-001\n\n## 人工核查\n\n| AC-1 | 通过 | log |\n| AC-2 | 通过 | log |\n\n## 结论\n\n通过\n";
 
 test("templates/change includes explore.md and retro.md (contract §4.2)", () => {
   for (const f of ["explore.md", "retro.md"]) {
@@ -43,14 +43,29 @@ test("AC adopted and verify cites AC → no VERIFY_AC_UNCOVERED (strict clean)",
   fs.rmSync(tmp, { recursive: true, force: true });
 });
 
-test("AC not adopted → zero false positives (legacy projects unaffected)", () => {
+test("in-progress proposal without AC → PROPOSAL_AC_MISSING warning (strict fails)", () => {
   const tmp = makeV3Project("aes-v31-noadopt-");
   fs.mkdirSync(chDir(tmp, "feature-legacy-001"));
   fs.writeFileSync(chDir(tmp, "feature-legacy-001", "proposal.md"), PROPOSAL_NO_AC);
   fs.writeFileSync(chDir(tmp, "feature-legacy-001", "tasks.md"), "- [ ] T1\n");
   fs.writeFileSync(chDir(tmp, "feature-legacy-001", "verify.md"), VERIFY_NO_AC);
+  const lax = validate(tmp);
+  assert.equal(lax.status, 0, lax.stdout);
+  assert.ok(codes(lax.report, "warning").includes("PROPOSAL_AC_MISSING"), JSON.stringify(lax.report.findings));
+  const val = validate(tmp, ["--strict"]);
+  assert.equal(val.status, 1, val.stdout);
+  assert.ok(codes(val.report, "warning").includes("PROPOSAL_AC_MISSING"));
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test("archived legacy change without AC is grandfathered (no PROPOSAL_AC_MISSING)", () => {
+  const tmp = makeV3Project("aes-v31-grandfather-");
+  fs.mkdirSync(arDir(tmp, "20261014-feature-legacy-001"));
+  fs.writeFileSync(arDir(tmp, "20261014-feature-legacy-001", "proposal.md"), PROPOSAL_NO_AC);
+  fs.writeFileSync(arDir(tmp, "20261014-feature-legacy-001", "verify.md"), VERIFY_NO_AC);
   const val = validate(tmp, ["--strict"]);
   assert.equal(val.status, 0, val.stdout);
+  assert.ok(!codes(val.report, "warning").includes("PROPOSAL_AC_MISSING"));
   assert.ok(!codes(val.report, "warning").includes("VERIFY_AC_UNCOVERED"));
   fs.rmSync(tmp, { recursive: true, force: true });
 });
@@ -71,7 +86,7 @@ test("archived change: AC adopted + verify without AC → warning on archive pat
 test("--garden: info-level report; exit code unaffected even with --strict", () => {
   const tmp = makeV3Project("aes-v31-garden-");
   fs.mkdirSync(chDir(tmp, "feature-garden-001"));
-  fs.writeFileSync(chDir(tmp, "feature-garden-001", "proposal.md"), PROPOSAL_NO_AC);
+  fs.writeFileSync(chDir(tmp, "feature-garden-001", "proposal.md"), PROPOSAL_AC);
   fs.writeFileSync(chDir(tmp, "feature-garden-001", "tasks.md"), "- [ ] T1\n");
   fs.mkdirSync(arDir(tmp, "20261017-feature-old-002"));
   fs.writeFileSync(arDir(tmp, "20261017-feature-old-002", "proposal.md"), PROPOSAL_NO_AC);
@@ -89,6 +104,36 @@ test("--garden: info-level report; exit code unaffected even with --strict", () 
   assert.ok(gc.includes("GARDEN_RETRO_MISSING"), gc.join(","));
   assert.equal(gc.filter((c) => c === "GARDEN_RETRO_MISSING").length, 1);
   for (const f of val.report.garden.findings) assert.equal(f.level, "info");
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test("verify citing only part of proposal ACs → VERIFY_AC_UNCOVERED lists the missing ID", () => {
+  const tmp = makeV3Project("aes-v31-partial-");
+  fs.mkdirSync(chDir(tmp, "feature-ac-partial-001"));
+  fs.writeFileSync(chDir(tmp, "feature-ac-partial-001", "proposal.md"), PROPOSAL_AC);
+  fs.writeFileSync(chDir(tmp, "feature-ac-partial-001", "tasks.md"), "- [ ] T1\n");
+  fs.writeFileSync(chDir(tmp, "feature-ac-partial-001", "verify.md"), VERIFY_AC.replace("| AC-2 | 通过 | log |\n", ""));
+  const val = validate(tmp);
+  assert.equal(val.status, 0, val.stdout);
+  const hit = val.report.findings.find((f) => f.code === "VERIFY_AC_UNCOVERED");
+  assert.ok(hit, JSON.stringify(val.report.findings));
+  assert.match(hit.message, /AC-2/);
+  assert.doesNotMatch(hit.message, /AC-1/);
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test("verify conclusion 待验证/不通过 → VERIFY_CONCLUSION_NOT_PASS", () => {
+  const tmp = makeV3Project("aes-v31-conclusion-");
+  fs.mkdirSync(chDir(tmp, "feature-ac-pending-001"));
+  fs.writeFileSync(chDir(tmp, "feature-ac-pending-001", "proposal.md"), PROPOSAL_AC);
+  fs.writeFileSync(chDir(tmp, "feature-ac-pending-001", "tasks.md"), "- [ ] T1\n");
+  fs.writeFileSync(
+    chDir(tmp, "feature-ac-pending-001", "verify.md"),
+    VERIFY_AC.replace(/\n## 结论\n\n通过\n$/, "\n## 结论\n\n待验证\n"),
+  );
+  const val = validate(tmp);
+  assert.equal(val.status, 0, val.stdout);
+  assert.ok(codes(val.report, "warning").includes("VERIFY_CONCLUSION_NOT_PASS"), JSON.stringify(val.report.findings));
   fs.rmSync(tmp, { recursive: true, force: true });
 });
 

@@ -189,7 +189,7 @@ description: 在 Harness 项目中执行版本控制提交时使用——先读 
 
 ## 权威来源（唯一 SSOT，禁止复制正文）
 - `contract/adoption-contract.md` §4.1（SVN 提交编码约定与 r16389/r16390 损坏实证）
-- `docs/superpowers/retros/2026-10-17-paynow-migration-retro.md`（E155040 混合版本处置协议与 E200009 move 一致性批次教训）
+- `docs/superpowers/retros/2026-10-17-project-c-migration-retro.md`（E155040 混合版本处置协议与 E200009 move 一致性批次教训）
 
 ## 失败回退
 - `svn log --xml` 校验发现日志乱码 → 停止后续提交并报告（客户端不可自行修复，需 SVN 管理员启用 `pre-revprop-change` hook）。

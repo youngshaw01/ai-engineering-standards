@@ -14,6 +14,40 @@ test("templates/change artifact set exists (contract §4.2)", () => {
   }
 });
 
+test("change templates and contract define NEEDS_DECISION stop protocol", () => {
+  const contract = fs.readFileSync(path.join(root, "contract/harness-contract.md"), "utf8");
+  assert.match(contract, /NEEDS_DECISION/);
+  assert.match(contract, /停止条件（停下问人，不得硬推）/);
+  const proposal = fs.readFileSync(path.join(root, "templates/change/proposal.md"), "utf8");
+  assert.match(proposal, /blocked \(NEEDS_DECISION\)/);
+  assert.match(proposal, /## 阻塞说明/);
+  assert.match(proposal, /待决问题/);
+  const tasks = fs.readFileSync(path.join(root, "templates/change/tasks.md"), "utf8");
+  assert.match(tasks, /\[阻塞\]/);
+});
+
+test("design template includes charter checklist; AGENTS entry avoids hard-coded version", () => {
+  const design = fs.readFileSync(path.join(root, "templates/change/design.md"), "utf8");
+  assert.match(design, /## Charter 核对/);
+  assert.match(design, /未验证不得声称通过/);
+  assert.match(design, /契约修改走 spec → plan/);
+  const agents = fs.readFileSync(path.join(root, "AGENTS.md"), "utf8");
+  assert.match(agents, /v3 当前入口/);
+  assert.match(agents, /VERSION/);
+  assert.doesNotMatch(agents, /v3\.\d+/);
+});
+
+test("docs/superpowers retro records contract spec/plan backfill exception", () => {
+  const p = path.join(root, "docs/superpowers/retros/2026-12-17-superpowers-backfill-exception.md");
+  assert.ok(fs.existsSync(p));
+  const text = fs.readFileSync(p, "utf8");
+  assert.match(text, /docs-java-engineering-skills-001/);
+  assert.match(text, /回溯/);
+  assert.match(text, /spec → plan/);
+  const spec = fs.readFileSync(path.join(root, "docs/superpowers/specs/2026-10-30-contract-skill-distribution-design.md"), "utf8");
+  assert.match(spec, /2026-12-17-superpowers-backfill-exception\.md/);
+});
+
 test("init generates the complete v3 tree (all TEMPLATE_FILES)", () => {
   const tmp = makeV3Project("aes-tree-");
   for (const rel of TEMPLATE_FILES) {
@@ -24,12 +58,14 @@ test("init generates the complete v3 tree (all TEMPLATE_FILES)", () => {
 
 test("valid change units pass strict validation", () => {
   const tmp = makeV3Project("aes-wf-ok-");
+  const proposal = "# Proposal\n\n## 验收标准\n\n- [ ] AC-1：ok\n";
+  const verify = "# Verify\n\n## 人工核查\n\n| AC-1 | 通过 | log |\n\n## 结论\n\n通过\n";
   for (const [name, files] of [
-    ["feature-pay-now-001", ["proposal.md", "tasks.md"]],
-    ["bugfix-null-pointer-002", ["proposal.md", "tasks.md", "verify.md"]],
+    ["feature-pay-now-001", [["proposal.md", proposal], ["tasks.md", "- [ ] T1\n"]]],
+    ["bugfix-null-pointer-002", [["proposal.md", proposal], ["tasks.md", "- [ ] T1\n"], ["verify.md", verify]]],
   ]) {
     fs.mkdirSync(T(tmp, ".harness/workspace/changes", name));
-    for (const f of files) fs.writeFileSync(T(tmp, ".harness/workspace/changes", name, f), "x\n");
+    for (const [f, content] of files) fs.writeFileSync(T(tmp, ".harness/workspace/changes", name, f), content);
   }
   const val = validate(tmp, ["--strict"]);
   assert.equal(val.status, 0, val.stdout);

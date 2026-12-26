@@ -22,4 +22,4 @@
 
 | 日期 | 来源 change-id | 摘要 |
 | --- | --- | --- |
-| {{ADOPTED_AT}} | bootstrap | 初始化 knowledge 索引 |
+| 2026-10-13 | bootstrap | 初始化 knowledge 索引 |

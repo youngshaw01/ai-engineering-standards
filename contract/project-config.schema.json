@@ -38,6 +38,10 @@
         "contract": {
           "type": "string",
           "const": "contract/harness-contract.md"
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1
         }
       }
     },

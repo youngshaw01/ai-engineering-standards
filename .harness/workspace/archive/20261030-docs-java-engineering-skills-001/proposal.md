@@ -4,7 +4,7 @@
 
 ## Why
 
-三个 Java 专项 skill（`java-code-structure` / `java-transaction-management` / `java-code-review`）已在消费项目 Malaysia AcqSys 落地，并经 `recheck()` 只读验收、两轮规则评审修订后冻结 v1.0。当前规则正文只存在于本机全局目录 `C:\Users\B29\.trae-cn\skills\`，属于个人环境产物：换机即失效、无法版本追溯、无法在团队间分发，也无法被其他消费项目引用。
+三个 Java 专项 skill（`java-code-structure` / `java-transaction-management` / `java-code-review`）已在消费项目 Project-C 落地，并经 `recheck()` 只读验收、两轮规则评审修订后冻结 v1.0。当前规则正文只存在于本机全局目录 `<user-home>/.trae-cn/skills/`，属于个人环境产物：换机即失效、无法版本追溯、无法在团队间分发，也无法被其他消费项目引用。
 
 标准库（Layer 0）本就是「可验证、可复制」的分发源，规则正文应迁入本仓库成为唯一源头，消费项目只保留薄覆盖层。
 

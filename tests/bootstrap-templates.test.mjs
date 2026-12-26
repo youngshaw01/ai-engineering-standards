@@ -88,6 +88,25 @@ test("bootstrap README keeps protocols in the standards library (no copy into pr
   assert.match(text, /人工审定/);
 });
 
+test("bootstrap provides a small-repo quick path with mergeable gates", () => {
+  const readme = fs.readFileSync(B("README.md"), "utf8");
+  assert.match(readme, /最小启动卡/);
+  assert.match(readme, /G1 Recon \+ G2 能力地图可合并/);
+  assert.match(readme, /G4 横切文档可并入 G3/);
+  assert.match(readme, /不可合并/);
+  const coordinator = fs.readFileSync(B("prompts/COORDINATOR.md"), "utf8");
+  assert.match(coordinator, /小仓库精简路径/);
+  const gates = fs.readFileSync(B("workflow/quality-gates.md"), "utf8");
+  assert.match(gates, /G1 与 G2 可合并验收/);
+  assert.match(gates, /G4 可并入 G3/);
+});
+
+test("bootstrap prompt 05 does not hardcode a change sequence number", () => {
+  const text = fs.readFileSync(B("prompts/05-index-and-pending.md"), "utf8");
+  assert.match(text, /docs-knowledge-bootstrap-\{NNN\}/);
+  assert.doesNotMatch(text, /docs-knowledge-bootstrap-\d{3}/);
+});
+
 test("workflow README defines writer ownership and quality gates", () => {
   const text = fs.readFileSync(B("workflow/README.md"), "utf8");
   assert.match(text, /唯一写入者/);

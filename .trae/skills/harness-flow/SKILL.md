@@ -12,14 +12,11 @@ description: 需要"按 Harness 流程完整走一遍"时使用——把变更�
 - 未接入 → 先加载 `harness-adopt` 完成接入与校验门禁，再回到本清单第 1 步。
 
 ## 顺序清单
-1. 加载 `harness-change`，推进变更单元至 `verify`（含 AC 逐条核对）。
-   - 校验点：`verify.md` 存在，且人工核查逐条引用了 proposal 的 AC ID。
-2. 校验门禁（任一命令退出码非 0 则**回退到 1**，禁止继续）：
-   - `node src/validate.mjs`（Layer 0 自检）
-   - `node src/validate.mjs --project . --strict`（自举校验；消费项目改为 `--project <dir>`）
-3. 加载 `harness-vcs`，按 `vcs` 分派提交。
-4. 归档 +（可选）retro + 知识回流登记。
+1. 加载 `harness-change`，推进变更单元至 `verify`（校验点与 AC 要求见 `contract/harness-contract.md` §4）。
+2. 按 `contract/harness-contract.md` §11 生命周期命令表执行校验门禁；通过标准见 §12（未通过则回到第 1 步）。
+3. 加载 `harness-vcs`，按 `vcs` 分派提交（规则见契约 §11.1）。
+4. 归档 +（可选）retro + 知识回流登记：见 `harness-change` 与契约 §4.3 / §5.2。
 
 ## 引用
 - 同级 skill：`harness-adopt`、`harness-change`、`harness-vcs`
-- 契约 `contract/harness-contract.md` §11（生命周期命令表）
+- 契约 `contract/harness-contract.md` §4 / §11 / §12

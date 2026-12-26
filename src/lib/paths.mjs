@@ -14,18 +14,41 @@ export const LAYER0_LAYOUT = [
   "CHANGELOG.md",
   "LICENSE",
   "contract/harness-contract.md",
+  "contract/harness-system-design.md",
   "contract/adoption-contract.md",
   "contract/migration-guide.md",
   "contract/project-config.schema.json",
   "templates/minimal",
   "templates/change",
   "templates/bootstrap",
+  "templates/adapters",
   "src/init.mjs",
   "src/adopt.mjs",
   "src/validate.mjs",
+  "src/lib",
   "examples/new-project",
   "examples/existing-project",
   "tests",
+  ".trae/skills",
+  "docs/references/coding-standards",
+];
+
+/** Contract §2.2 — non-hidden top-level directories allowed in Layer 0 (hidden infra dirs are skipped). */
+export const LAYER0_TOP_LEVEL_DIRS = ["contract", "docs", "examples", "src", "templates", "tests"];
+
+/** Contract §2.3 — Layer 0 self-hosting consumer metadata exception (allowed only with marker). */
+export const LAYER0_SELF_HOSTING_DIR = ".harness";
+export const LAYER0_SELF_HOSTING_MARKER = ".harness/project.yaml";
+
+/** Contract §2.1 — registered Layer 0 skill packages (each must contain SKILL.md). */
+export const LAYER0_REQUIRED_SKILLS = [
+  "harness-adopt",
+  "harness-change",
+  "harness-flow",
+  "harness-vcs",
+  "java-code-review",
+  "java-code-structure",
+  "java-transaction-management",
 ];
 
 export const TEMPLATE_FILES = [
@@ -36,6 +59,7 @@ export const TEMPLATE_FILES = [
   ".harness/workspace/archive/README.md",
   "docs/knowledge/README.md",
   "docs/rules/README.md",
+  "docs/rules/charter.md",
 ];
 
 export const CONSUMER_REQUIRED = [
@@ -79,13 +103,23 @@ export const STANDARDS_TREE_SIGNATURE = new Set([
   "mcp",
 ]);
 export const STANDARDS_TREE_MIN_HITS = 3;
+/** Contract §6 red line 1 — dirs skipped during full-repo scan (VCS metadata / dependencies). */
+export const REDLINE_SCAN_SKIP_DIRS = new Set([".git", ".svn", "node_modules"]);
 /** Contract §5.1 — legacy vault under docs/, exempt from red-line scans. */
 export const DOCS_LEGACY_EXEMPT = "_legacy";
 
 /** Contract §6 red line 2 — thick AI-rule adapter detection. */
-export const AI_RULE_FILES = ["AI_RULES.md", ".cursorrules", ".windsurfrules", "CLAUDE.md"];
+export const AI_RULE_FILES = [
+  "AI_RULES.md",
+  ".cursorrules",
+  ".windsurfrules",
+  "CLAUDE.md",
+  "GEMINI.md",
+  ".github/copilot-instructions.md",
+];
 export const THICK_RULE_MAX_LINES = 60;
 export const THICK_RULE_PATTERNS = [
+  /^#{1,6}\s*L[0-5]\b/im,
   /L0\s*-\s*Safety/i,
   /L1\s*-\s*Confirmation/i,
   /L4\s*-\s*Output/i,
@@ -97,6 +131,12 @@ export const KNOWLEDGE_DIR = "docs/knowledge";
 
 /** Contract §4.4 — acceptance-criteria evidence IDs cited by proposal/verify. */
 export const AC_ID_RE = /AC-\d+/;
+/** Contract §8 — AGENTS.md general standard (warning level; >120 lines is NOT an error). */
+export const AGENTS_MAX_LINES = 120;
+export const AGENTS_REQUIRED_SECTIONS = ["Commands", "Workflow", "Boundaries", "Map"];
+export const AGENTS_SCAN_SKIP_DIRS = new Set([".git", ".svn", "node_modules"]);
+/** Contract §4.4 — archive checks apply only to archive prefix dates >= this YYYYMMDD (grandfather older archives). */
+export const SAFETY_FLOOR_EFFECTIVE_DATE = "20261226";
 /** Contract §4.2 — optional change-unit artifacts (convention only, no machine enforcement). */
 export const CHANGE_OPTIONAL_ARTIFACTS = ["explore.md", "retro.md"];
 /** Contract §12 — garden (info-level) finding codes; never affect ok/exit code. */
@@ -104,6 +144,7 @@ export const GARDEN_CODES = {
   acNotAdopted: "GARDEN_AC_NOT_ADOPTED",
   verifyAcGap: "GARDEN_VERIFY_AC_GAP",
   retroMissing: "GARDEN_RETRO_MISSING",
+  retroAiReviewMissing: "GARDEN_RETRO_AI_REVIEW_MISSING",
 };
 
 export function detectVcs(projectRoot) {

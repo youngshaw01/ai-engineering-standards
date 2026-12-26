@@ -38,8 +38,15 @@ export function collectUnsupportedSchemaKeywords(schema, pointer = "#", errors =
       collectUnsupportedSchemaKeywords(sub, `${pointer}/properties/${k}`, errors);
     }
   }
-  if (schema.items && typeof schema.items === "object" && !Array.isArray(schema.items)) {
-    collectUnsupportedSchemaKeywords(schema.items, `${pointer}/items`, errors);
+  if (schema.items !== undefined) {
+    if (schema.items === null || typeof schema.items !== "object" || Array.isArray(schema.items)) {
+      errors.push(`unsupported schema keyword 'items' (array/boolean form) at ${pointer}`);
+    } else {
+      collectUnsupportedSchemaKeywords(schema.items, `${pointer}/items`, errors);
+    }
+  }
+  if (schema.additionalProperties !== undefined && typeof schema.additionalProperties !== "boolean") {
+    errors.push(`unsupported schema keyword 'additionalProperties' (schema form) at ${pointer}`);
   }
   return errors;
 }
@@ -52,6 +59,7 @@ export function assertSchemaSupported(schema) {
 }
 
 export function validateJsonSchema(value, schema, pointer = "$", errors = []) {
+  if (pointer === "$") assertSchemaSupported(schema);
   if (schema.const !== undefined) {
     if (value !== schema.const) errors.push(`${pointer}: must be ${JSON.stringify(schema.const)}`);
     return errors;

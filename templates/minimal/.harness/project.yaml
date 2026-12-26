@@ -6,6 +6,7 @@ standards:
   repository: ai-engineering-standards
   version: "{{STANDARDS_VERSION}}"
   contract: contract/harness-contract.md
+  location: "{{STANDARDS_LOCATION}}"
 adoptedAt: "{{ADOPTED_AT}}"
 # 可选：定制变更类型清单（缺省 feature|bugfix|refactor|docs|ops）
 # workflow:

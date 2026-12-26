@@ -184,8 +184,8 @@ R1 唯一候选：**`docs`**（有内容才建 `.harness/docs/`）。R0 `project
 
 ## 7. `AGENTS.md`（设计目标）
 
-**契约级（目标）**：可验证入口——存在、指向 `project.yaml`、验证命令或 README 指针、不与 L0 目录约定冲突。  
-**行数**：SHOULD 简短（常见 50–120 行），**非**合规判据。
+**契约级（目标）**：可验证入口——存在、必需章节（Commands / Workflow / Boundaries / Map）、项目校验命令、相对链接有效、不与 L0 目录约定冲突（§8 已机器化为 warning 检查）。  
+**行数**：SHOULD 简短（常见 50–120 行）；>120 行报 warning `AGENTS_TOO_LONG`，**非** error/合规判据（3.32.0 起）。
 
 ---
 
@@ -218,7 +218,7 @@ Agent 生命周期（设计）：需求澄清 → 方案设计 → 任务拆解 
 1. **§3.3 行文**：拆分为「禁止路径表」与「旧版配置特征」，与 §2 对齐  
 2. **§7 优先级** → §6.1 + 冲突停步  
 3. **§4 业务事实** → 与冲突规则一致  
-4. **§4/§5 AGENTS.md** → MUST 清单 + 行数 SHOULD  
+4. **§4/§5 AGENTS.md** → MUST 清单 + 行数 SHOULD（3.32.0 已完成：§8 通用规格 + warning 校验；行数 SHOULD，>120 warning 非 error）  
 5. **§7 v1 封板** → R-A / R-B  
 6. **`adoption-contract.md`**：扫描分层、`forbiddenPathsPresent`（拟定）、B3 阻断例外明文  
 7. **§2.3 目标一致性检查**（契约↔实现）— 实现与测试另 PR  

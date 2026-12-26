@@ -1,21 +1,23 @@
 #!/usr/bin/env node
-import { parseCommonArgs, exitOnCliErrors } from "./lib/cli.mjs";
-import { applyTemplates } from "./lib/template.mjs";
+import { parseCommonArgs, exitOnCliErrors, usage, exitOnApplyError } from "./lib/cli.mjs";
+import { applyTemplates, validateTemplateOpts } from "./lib/template.mjs";
 import { scanLegacy, hasBlockingLegacy } from "./lib/legacy.mjs";
 
 function main() {
-  const { opts, errors } = parseCommonArgs(process.argv);
+  const { opts, errors } = parseCommonArgs(process.argv, "adopt");
+  if (opts.help) {
+    console.log(usage("adopt"));
+    return;
+  }
   if (exitOnCliErrors("adopt", errors)) return;
+  if (exitOnCliErrors("adopt", validateTemplateOpts(opts))) return;
   const preLegacy = scanLegacy(opts.project);
   if (hasBlockingLegacy(preLegacy) && !opts.acknowledgeLegacy) {
     console.log(JSON.stringify({ tool: "adopt", project: opts.project, blocked: true, legacy: preLegacy }, null, 2));
     process.exit(3);
   }
   const out = applyTemplates({ ...opts, force: opts.force });
-  if (out.error === "AMBIGUOUS_VCS") {
-    console.log(JSON.stringify({ tool: "adopt", error: "AMBIGUOUS_VCS", hint: "use --vcs git|svn" }, null, 2));
-    process.exit(4);
-  }
+  if (exitOnApplyError("adopt", out)) return;
   const blocking = hasBlockingLegacy(out.legacy ?? []);
   if (blocking && !opts.acknowledgeLegacy) {
     console.log(

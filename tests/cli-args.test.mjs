@@ -42,9 +42,13 @@ test("validate rejects invalid --report value", () => {
   assert.match(r.stdout, /text or json/);
 });
 
-test("init accepts --report flag (ignored by init)", () => {
+test("init rejects validate-only --report flag without writing", () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "aes-report-init-"));
   const r = runInit(["--project", tmp, "--project-id", "r", "--display-name", "R", "--report", "text"]);
-  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(r.status, 1);
+  const out = JSON.parse(r.stdout);
+  assert.equal(out.error, "INVALID_ARGS");
+  assert.match(r.stdout, /unknown option: --report/);
+  assert.equal(fs.existsSync(path.join(tmp, ".harness", "project.yaml")), false);
   fs.rmSync(tmp, { recursive: true, force: true });
 });

@@ -3,14 +3,15 @@
 > 版本：v1.1 · 2026-12-16
 > 定位：以本目录收录的大厂官方规范为基座，提炼给 coding agent 在**代码开发**与**代码审核**场景直接遵循的操作性规范。
 > 基座来源：阿里巴巴《Java 开发手册（黄山版）》、阿里巴巴前端规约（f2e-spec）、百度前端代码规范（ecomfe/spec）、腾讯代码安全指南（secguide）、Google Java Style Guide、华为云 CodeArts Check 预置规则集说明；并结合 GitHub 上 2,500+ 仓库 AGENTS.md 的公开分析、OpenAI Codex / Anthropic Claude Code 官方最佳实践及开源标杆仓库案例优化。
+> 效力声明（non-normative）：本文件属于 `docs/references/` 参考资料库（`contract/harness-contract.md` §2.2），**非 SSOT**，不构成契约、模板或规则型 skill 的规范来源；文中 MUST/SHOULD/MAY 仅为参考强度，须经项目 `docs/rules/` 或规则型 skill 采纳后才具约束力。
 
 ## 1. 适用范围与优先级
 
 - 适用对象：参与编码、改码、评审的 AI coding agent（人工评审同样可参考）。
-- 优先级：**安全与合规约束 > 用户明确指令 > 项目既有规则（如 `docs/rules/`、`charter.md`、既有 review skill） > 本规范 > 工具默认习惯**。
-- 本规范是通用基座，不替代项目特化规则；项目规则与本规范冲突时按项目规则执行，并在输出中注明偏差。
-- 条款强度分三级：**强制（MUST）**、**推荐（SHOULD）**、**参考（MAY）**。审核时仅对「强制」项判定缺陷；「推荐」项按影响给建议或提示。
-- 冲突裁决顺序：**安全与合规 > 数据完整性 > 可回滚 > 用户明确指令 > 最小改动 > 向后兼容 > 可维护性 > 性能 > 代码风格**。
+- 优先级（**仅当项目明确采用本文件时**作为参考）：**安全与合规约束 > 用户明确指令 > 项目既有规则（如 `docs/rules/`、`charter.md`、既有 review skill） > 本规范 > 工具默认习惯**；作为标准库参考资料时，本文件不参与优先级裁决，以契约与 charter 为准。
+- 本文件是通用参考基座，不替代项目特化规则；项目规则与本文件冲突时按项目规则执行，并在输出中注明偏差。
+- 条款强度分三级：**强制（MUST）**、**推荐（SHOULD）**、**参考（MAY）**；此分级仅作参考强度，须经项目规则采纳后生效。项目采纳后，审核时仅对「强制」项判定缺陷；「推荐」项按影响给建议或提示。
+- 冲突裁决参考顺序（仅当项目采用本文件时）：**安全与合规 > 数据完整性 > 可回滚 > 用户明确指令 > 最小改动 > 向后兼容 > 可维护性 > 性能 > 代码风格**。
 
 ## 2. 十条底线原则
 
@@ -57,6 +58,8 @@
 
 ## 4. 编码规范（开发侧）
 
+> **适用范围标注**：本节含 Java / 前端 / 数据库等语言或技术栈特定条款；条款内以 Java、前端、`src/test/java`、MySQL/MyBatis 等术语限定者仅适用于对应栈，其他项目按同等原则映射到本项目语言与工具链；未限定者为跨栈通用。所有 MUST 仅为参考强度，经项目规则采纳后生效。
+
 ### 4.1 命名
 
 - **MUST** 标识符不以 `_` 或 `$` 开始/结束；禁止拼音与英文混用、禁止中文命名；避免生造缩写。
@@ -68,7 +71,7 @@
 
 ### 4.2 格式与文件组织
 
-- **MUST** 统一 UTF-8 编码、Unix 换行符；禁止 Tab 缩进。
+- **MUST** 统一 UTF-8 编码、Unix 换行符（LF）；禁止 Tab 缩进。适用范围：跨栈通用；仓库已有 `.gitattributes` / 格式化配置或平台专用脚本（如 Windows `.bat`/`.cmd`）时以项目配置为准。
 - **MUST** 项目已有 formatter/lint 配置时以配置为准；无配置时：Java 采用 4 空格缩进、单行 ≤120 字符、运算符两侧空格、关键字与括号间空格；前端采用 2 空格缩进、使用分号（阿里 f2e-spec 基线）。
 - **MUST** Java 大括号内为空写成 `{}`；非空代码块按统一风格换行；`if`/`for`/`while`/`else` 必须使用大括号；`switch` 每个 `case` 必须 `break`/`return`/`continue` 或注释说明贯穿原因；`String` 类型 `switch` 前判空。
 - **MUST** 单行注释 `// ` 后保留一个空格；Java 类、类属性、公共方法使用 Javadoc（`/** ... */`），抽象方法/接口方法必须有 Javadoc；枚举字段必须有注释。
@@ -119,7 +122,9 @@
 - **MUST** 生产环境异常栈不得直接返回客户端；响应设置正确的 Content-Type。
 - 更细的安全条款按语言查阅 [tencent/secguide](tencent/secguide/README.md)（如 [Java安全指南](tencent/secguide/Java安全指南.md)）。
 
-### 4.7 数据库与 ORM
+### 4.7 数据库与 ORM（MySQL / MyBatis 基线）
+
+> 适用范围：采用 MySQL + MyBatis/MyBatis-Plus 的项目；其他数据库或 ORM 按同等原则映射到本项目技术栈，条款中的字段名、类型与 SQL 写法为参考默认值，项目规则可覆盖。
 
 - **MUST** 建表必备 `id`、`create_time`、`update_time` 三字段；表名、字段名小写字母/数字，不用复数表名，避开保留字；主键/唯一/普通索引按 `pk_`/`uk_`/`idx_` 前缀命名。
 - **MUST** 表达是否的字段用 `is_xxx`（unsigned tinyint）；小数用 `decimal` 禁用 `float`/`double`；字符串长度接近固定用 `char`；`varchar` 长度不超过 5000。
@@ -132,7 +137,7 @@
 ### 4.8 单元测试
 
 - **MUST** 单元测试遵循 AIR 原则（Automatic 自动、Independent 独立、Repeatable 可重复），无外部环境依赖、无交互。
-- **MUST** 测试代码放在 `src/test/java`，不混入业务代码目录；测试粒度不超过类级别。
+- **MUST** 测试代码放在项目标准测试目录（Java Maven/Gradle 为 `src/test/java`；其他语言如 `tests/`、`__tests__/` 等按项目约定），不混入业务代码目录；测试粒度不超过类级别。
 - **MUST** 核心业务/核心模块的增量代码必须有通过的单元测试；Agent 修复缺陷或新增逻辑时应补对应测试，不通过不得声称完成。
 
 ### 4.9 前后端与 API 契约
@@ -145,7 +150,7 @@
 ### 4.10 前端规约要点
 
 - 前端风格按项目 ESLint/Prettier/Stylelint 配置执行；无配置时以 [阿里 f2e-spec（中文）](alibaba/f2e-spec-docs/README.zh.md) 为基线（2 空格缩进、分号、行首不写逗号、语义化命名等）。
-- 百度 [ecomfe/spec](baidu/spec/README.md) 可作补充参考（JS/ESNext/React/HTML/CSS/Less/模块与目录规范）。
+- 百度 [ecomfe/spec](https://github.com/ecomfe/spec)（不随本仓库分发，请从官方仓库获取）可作补充参考（JS/ESNext/React/HTML/CSS/Less/模块与目录规范）。
 - 提交信息遵循项目 Commit 约定；无约定时参考 [阿里 Git 规约](alibaba/f2e-spec-docs/engineering/git.zh.md)（type(scope): description）。
 - 不提交 `.env`、密钥、构建产物等敏感或生成文件。
 
@@ -195,10 +200,12 @@
 | 级别 | 判定参考 |
 | --- | --- |
 | Blocker | 必然导致数据错误、资金/账户状态错误或生产不可用，且无兜底 |
-| Critical | 明确触发条件下导致功能失效、数据不一致或可利用安全漏洞 |
+| Critical | 明确触发条件下导致功能失效或数据不一致（安全漏洞按实际影响定级） |
 | Major | 违反异常/事务/职责边界/安全基线，存在潜在不一致或显著维护风险 |
 | Minor | 命名、可读性、复杂度、重复代码等不影响正确性的问题 |
 | Info | 文档与实现偏差、口径待确认、优化建议 |
+
+- 口径差异说明：当项目采用规则型 skill `java-code-review`（`review-rules.md` RV-03）时，分级以 RV-03 为准（其 Critical 为「明确触发条件下导致功能失效或数据不一致」，安全漏洞按实际影响评定）；本表仅作通用参考，不一致处以被采纳的项目规则 / skill 为准。
 
 ### 5.5 证据与输出契约
 
@@ -234,10 +241,10 @@
 | 安全编码（Java 后台/安卓） | [腾讯代码安全指南](tencent/secguide/README.md) · [阿里巴巴 Java 开发手册](alibaba/Java开发手册(黄山版).pdf) 四、安全规约 |
 | 建表、索引、SQL、ORM | [阿里巴巴 Java 开发手册（黄山版）](alibaba/Java开发手册(黄山版).pdf) 五、MySQL 数据库 |
 | 工程结构、依赖、API 契约、设计规约 | [阿里巴巴 Java 开发手册（黄山版）](alibaba/Java开发手册(黄山版).pdf) 六、工程结构 / 七、设计规约 / 前后端规约 |
-| 前端 JS/TS/React/HTML/CSS/工程规约 | [阿里巴巴前端规约](alibaba/f2e-spec-docs/README.zh.md) · [百度 ecomfe/spec](baidu/spec/README.md) |
+| 前端 JS/TS/React/HTML/CSS/工程规约 | [阿里巴巴前端规约](alibaba/f2e-spec-docs/README.zh.md) · [百度 ecomfe/spec](https://github.com/ecomfe/spec)（不再随本仓库分发） |
 | Java 格式与文件结构（Google 风格） | [Google Java Style Guide](google/styleguide/javaguide.md) |
-| 华为 Java 编程规则集入口与导出方式 | [华为云 CodeArts Check 官方文档快照](huawei/codearts-check-preset-rulesets.md) |
-| 本规范与既有审核 skill 的衔接 | `.trae/skills/java-code-review/references/review-rules.md`（RV/ST/TX 规则与输出契约） |
+| 华为 Java 编程规则集入口与导出方式 | [华为云 CodeArts Check 官方文档](https://support.huaweicloud.com/usermanual-codecheck/devcloud_hlp_00116.html)（不再随本仓库分发） |
+| 本规范与既有审核 skill 的衔接 | `../../../.trae/skills/java-code-review/references/review-rules.md`（RV/ST/TX 规则与输出契约） |
 | Coding Agent 底线原则、行为边界与验证闭环 | GitHub 2,500+ 仓库 AGENTS.md 分析、OpenAI Codex / Anthropic Claude Code 官方最佳实践、`temporalio/sdk-java` 与 `apache/airflow` 的 AGENTS.md 案例（见 6.1） |
 
 ### 6.1 Coding Agent 实践类参考
@@ -253,7 +260,7 @@
 
 ## 7. 维护约定
 
-- 本文件是**参考基座**而非项目 SSOT；项目落地规范仍沉淀在 `docs/rules/`。
+- 本文件是**参考基座**，既非项目 SSOT 也非标准库契约/规则 SSOT；项目落地规范仍沉淀在 `docs/rules/`，强制规则须经项目规则或规则型 skill 采纳。
 - 基座文档更新（如大厂规范改版）或团队实践反馈后，修订本文件并在此记录。
 - 新增条款优先标注来源与强度（MUST/SHOULD/MAY），避免无依据的口味规则。
 - 同一错误在 Agent 执行中重复出现两次以上时，应复盘并将可复用约束沉淀到项目规则或本文件（源自 OpenAI Codex 实践建议）。
@@ -264,3 +271,5 @@
 | --- | --- | --- |
 | 2026-12-16 | 大厂规范资料库首版采集 | 初版：提取开发与审核规范，建立来源映射 |
 | 2026-12-16 | GitHub AGENTS.md 公开分析 + Codex/Claude Code 最佳实践 + 开源标杆仓库案例 | v1.1：重写「十条底线原则」，新增完成标准、三级行为边界、验证闭环与复盘沉淀；补充 6.1 实践参考 |
+| 2026-12-17 | 审核整改 bugfix-p0-governance-remediation-001 | 补充 non-normative/非 SSOT 效力声明；限定 MUST 与优先级裁决链仅在项目采纳后生效 |
+| 2026-12-17 | 审核整改 docs-p2-guidelines-scope-severity-001 | 增补语言/技术栈适用范围标注；Critical 与 `java-code-review` RV-03 口径差异注明 |

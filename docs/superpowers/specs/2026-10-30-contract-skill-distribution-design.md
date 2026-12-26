@@ -8,13 +8,13 @@
 
 ## 0. 补写说明
 
-AGENTS.md 要求「契约修改走 spec → plan → 分 Phase 实施（产物在 `docs/superpowers/`）」。本变更的契约修订与 skill 迁入先于本文档落地（缺少 spec/plan 环节），本文档为**事后补齐**，内容与 as-built 实状逐条对齐：不含未实现的设想，不反向主张实现细节之外的范围。实施计划见 `docs/superpowers/plans/2026-10-30-contract-skill-distribution.md`。
+AGENTS.md 要求「契约修改走 spec → plan → 分 Phase 实施（产物在 `docs/superpowers/`）」。本变更的契约修订与 skill 迁入先于本文档落地（缺少 spec/plan 环节），本文档为**事后补齐**，内容与 as-built 实状逐条对齐：不含未实现的设想，不反向主张实现细节之外的范围。实施计划见 `docs/superpowers/plans/2026-10-30-contract-skill-distribution.md`。该回溯补写例外已登记于 `docs/superpowers/retros/2026-12-17-superpowers-backfill-exception.md`（P2-7 整改补记）。
 
 ## 1. 背景与问题
 
 ### 1.1 现状
 
-三个 Java 专项 skill（`java-code-structure` / `java-transaction-management` / `java-code-review`）此前已在消费项目（Malaysia AcqSys）以**本机全局 skill** 形式落地，规则口径经两轮评审修订后冻结 v1.0。其规则正文只存在于 `C:\Users\B29\.trae-cn\skills\`。
+三个 Java 专项 skill（`java-code-structure` / `java-transaction-management` / `java-code-review`）此前已在消费项目（Project-C）以**本机全局 skill** 形式落地，规则口径经两轮评审修订后冻结 v1.0。其规则正文只存在于 `<user-home>/.trae-cn/skills/`。
 
 ### 1.2 问题
 

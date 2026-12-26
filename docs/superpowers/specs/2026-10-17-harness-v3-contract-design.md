@@ -10,14 +10,14 @@
 
 三个 SVN 项目已接入 harness contract v2.0.0（`project.yaml` 均已提交），契约层统一成功；但 v2 只定义了"接入的最小形状"（4 个文件），workspace 内部结构、任务单元生命周期、命名约定、知识落位全部留白，导致落地层各自为政。
 
-| 维度 | PayNow | MPOC-AM | ITS |
+| 维度 | Project-C | Project-A | Project-B |
 |---|---|---|---|
 | workspace 布局 | `changes/{change_id}/` 变更单元制 + 950 行 v1 遗留 task.yaml | 空（2026-10-17 刚 init） | 自造 `current/{task_id}/` 目录制 |
 | change/task 命名 | 两套并存（v1 式 + 日期前缀式） | — | `{date}_{type}-{feature}` |
-| 知识/规则落位 | `docs/harness/`（14 子目录，v1 标准树整体搬入项目） | `mpoc/docs/ai-knowledge/` | `docs/knowledge/` + `docs/rules/` |
+| 知识/规则落位 | `docs/harness/`（14 子目录，v1 标准树整体搬入项目） | `project-a/docs/ai-knowledge/` | `docs/knowledge/` + `docs/rules/` |
 | AI 规则适配层 | .cursor/.trae 多套并存 | AI_RULES.md 薄指针 | AI_RULES.md 完整 L0-L5 副本（已分叉） |
 
-具体问题：PayNow 有 9 个脚本写入自家规范禁止的目录（规则与执行脱节）；ITS 归档文档存在 `.harness/knowledge/` 失效引用；MPOC 散落 20+ 个 `commit_msg_*.txt` 无治理。
+具体问题：Project-C 有 9 个脚本写入自家规范禁止的目录（规则与执行脱节）；Project-B 归档文档存在 `.harness/knowledge/` 失效引用；Project-A 散落 20+ 个 `commit_msg_*.txt` 无治理。
 
 ### 1.2 根因
 
@@ -28,7 +28,7 @@ v2 契约定义了"接入的最小形状"，没有定义"工作起来之后的�
 在不改变各项目业务代码的前提下：
 
 1. 升级 Layer 0 契约到 v3.0.0，覆盖 workspace 工作流、知识/规则落位、全生命周期（需求 → 归档）。
-2. 按 MPOC → ITS → PayNow 顺序迁移存量项目，每步验证后再前进。
+2. 按 Project-A → Project-B → Project-C 顺序迁移存量项目，每步验证后再前进。
 3. 迁移方式：工具判合规 + 人工迁内容（工具只生成结构与判定差距，不自动搬内容）。
 
 ## 2. 已确认的决策记录
@@ -37,12 +37,12 @@ v2 契约定义了"接入的最小形状"，没有定义"工作起来之后的�
 |---|---|
 | 契约范围 | 全生命周期工作流（workspace 结构 + 知识落位 + 需求→归档流程） |
 | 学习对象 | 业界开源框架为主（spec-kit / OpenSpec / Agent OS v3） |
-| 迁移顺序 | MPOC → ITS → PayNow |
+| 迁移顺序 | Project-A → Project-B → Project-C |
 | 迁移方式 | 工具判合规 + 人工迁内容 |
-| PayNow v1 遗产 | 分层处置：提取转化 + 封存 + 归位（第二轮执行，本设计只定标准） |
+| Project-C v1 遗产 | 分层处置：提取转化 + 封存 + 归位（第二轮执行，本设计只定标准） |
 | 方案选型 | 方案三：渐进基线制（工作流层用轻量变更制，知识层按需生长，契约分三层实施） |
 | 知识追溯（Q1） | knowledge 文档尾部强制 changelog 小节（日期/来源 change-id/摘要）；归档回流时登记；validate warning 级校验 |
-| 梳理流水线（Q2） | 复活 v1 封板的 legacy-project-wiki 6 阶段流水线进入 v3 契约（bootstrap 可选阶段）；MPOC 试点只平移现有文档，流水线试点后按需启用 |
+| 梳理流水线（Q2） | 复活 v1 封板的 legacy-project-wiki 6 阶段流水线进入 v3 契约（bootstrap 可选阶段）；Project-A 试点只平移现有文档，流水线试点后按需启用 |
 
 ## 3. 业界参考与借鉴
 
@@ -87,7 +87,7 @@ docs/
 - slug：kebab-case，英文小写
 - NNN：三位序号，项目内递增
 - 归档时前缀 `{YYYYMMDD}-`（使用变更**创建**日期，目录移动即可）
-- 理由：进行中变更目录名稳定（不前置日期），归档时才盖日期戳；终结 PayNow 两套命名并存问题
+- 理由：进行中变更目录名稳定（不前置日期），归档时才盖日期戳；终结 Project-C 两套命名并存问题
 
 ### 4.3 产物分级
 
@@ -113,8 +113,8 @@ docs/
 
 ### 4.5 红线（validate 机器强制）
 
-1. 禁止在项目内复制标准库契约/规则树（裁决 PayNow `docs/harness/` 问题的依据）。
-2. AI 规则适配层（AI_RULES.md 等）必须为**薄指针**——指向 AGENTS.md / 标准库引用，禁止整份规则副本（解决 ITS 分叉问题）。
+1. 禁止在项目内复制标准库契约/规则树（裁决 Project-C `docs/harness/` 问题的依据）。
+2. AI 规则适配层（AI_RULES.md 等）必须为**薄指针**——指向 AGENTS.md / 标准库引用，禁止整份规则副本（解决 Project-B 分叉问题）。
 3. `workspace/` 内禁止出现永久规范正文（对齐 v2 §4）。
 4. 沿袭 v2 禁止路径：`.harness/rules/`、`.harness/skills/`、`.harness/knowledge/`、`.harness/wiki/`、`.standards/`、`harness.yaml` 等。
 
@@ -157,9 +157,9 @@ docs/
 
 - 形态：AI 辅助梳理 + **人工审定**（非全自动）；逐阶段产物评审后推进。
 - 产出：`docs/knowledge/` 初始集（架构、领域模块、数据库/ER、部署、领域术语），changelog 来源记 `bootstrap`。
-- 对已有 v1 时代文档的项目（MPOC/ITS/PayNow）：定位为"**校验现有文档与代码一致性 + 补缺口**"，而非从零重写。
+- 对已有 v1 时代文档的项目（Project-A/Project-B/Project-C）：定位为"**校验现有文档与代码一致性 + 补缺口**"，而非从零重写。
 - v1 kit 的产物落点 `.harness/wiki/` 是 v3 禁止路径，re-home 时全部改指向 `docs/knowledge/`。
-- MPOC 试点**不启用** bootstrap（只平移现有文档）；流水线在试点后按需启用（决策记录 Q2）。
+- Project-A 试点**不启用** bootstrap（只平移现有文档）；流水线在试点后按需启用（决策记录 Q2）。
 
 ### 5.2 Layer 0（本仓库）升级内容
 
@@ -189,36 +189,36 @@ docs/
 - v2 项目 → v3 路径：`adopt --dry-run` 预览 → 人工按 migration-guide 执行 → `validate --report` 看差距 → 迭代至通过
 - 工具不自动搬内容（已确认决策）
 
-## 6. 设计第 3 节：MPOC 试点迁移设计
+## 6. 设计第 3 节：Project-A 试点迁移设计
 
 ### 6.1 选型理由
 
-MPOC-AM 2026-10-17 刚 init（r16373），workspace 为空、零 v1 包袱、AGENTS.md 为模板原文——验证"新契约从零启动的完整形态"，不被历史迁移问题干扰。ITS/PayNow 的存量迁移问题在第二、三轮处理。
+Project-A 2026-10-17 刚 init（r16373），workspace 为空、零 v1 包袱、AGENTS.md 为模板原文——验证"新契约从零启动的完整形态"，不被历史迁移问题干扰。Project-B/Project-C 的存量迁移问题在第二、三轮处理。
 
 ### 6.2 试点步骤（每步可验证、可回滚——SVN 本地不提交即可回退）
 
 | 步骤 | 操作 | 验证 |
 |---|---|---|
 | 1. Layer 0 就绪 | 本仓库完成 v3 升级（契约 + 工具 + 模板） | `node --test tests/*.test.mjs` 全绿 |
-| 2. 差距判定 | MPOC 上 `node <standards>/src/validate.mjs --project . --report text` | 输出基线差距报告（预期：缺 changes/archive/docs 结构） |
+| 2. 差距判定 | Project-A 上 `node <standards>/src/validate.mjs --project . --report text` | 输出基线差距报告（预期：缺 changes/archive/docs 结构） |
 | 3. 结构生成 | `adopt.mjs --dry-run` 审阅后执行；`project.yaml` 升级 `schemaVersion: 3.0.0` | 生成清单与 dry-run 一致 |
-| 4. 入口定制 | AGENTS.md 升级为 MPOC 定制版（指向 docs/knowledge/、docs/rules/、MPOC 构建命令、PCI 引用）；AI_RULES.md 转薄指针 | ≤120 行、无标准树副本 |
-| 5. 知识平移 | 从 `mpoc/docs/ai-knowledge/` 现有内容平移到标准位置（只搬 + 归位，不新写；平移即初始 changelog 登记，来源记 `bootstrap`）；平移完成后原位置删除（文档非业务代码，SVN 可回溯）。不启用梳理流水线（试点后按需） | knowledge/README.md 索引可导航，原位置无残留 |
+| 4. 入口定制 | AGENTS.md 升级为 Project-A 定制版（指向 docs/knowledge/、docs/rules/、Project-A 构建命令、PCI 引用）；AI_RULES.md 转薄指针 | ≤120 行、无标准树副本 |
+| 5. 知识平移 | 从 `project-a/docs/ai-knowledge/` 现有内容平移到标准位置（只搬 + 归位，不新写；平移即初始 changelog 登记，来源记 `bootstrap`）；平移完成后原位置删除（文档非业务代码，SVN 可回溯）。不启用梳理流水线（试点后按需） | knowledge/README.md 索引可导航，原位置无残留 |
 | 6. 合规验收 | `validate --project . --strict` | 退出码 0 |
-| 7. 实战验证 | 在 MPOC 选一个真实小变更，走完 proposal → tasks → 实现 → verify → archive 全流程 | 产物齐全、结构合规、负担可接受 |
+| 7. 实战验证 | 在 Project-A 选一个真实小变更，走完 proposal → tasks → 实现 → verify → archive 全流程 | 产物齐全、结构合规、负担可接受 |
 
-### 6.3 试点成功标准（满足后才启动 ITS / PayNow）
+### 6.3 试点成功标准（满足后才启动 Project-B / Project-C）
 
 1. `validate --strict` 通过。
 2. 至少 1 个真实变更走完归档全流程（步骤 7）。
 3. 用户 review 认可工作流负担与产出价值平衡（ceremony 量级：小变更 ≤10 分钟、大变更 ≤30 分钟）。
 4. 试点中发现的契约缺陷已在 Layer 0 修订（试点即契约的实战测试）。
 
-ITS / PayNow 推广按已确认顺序与策略执行，只定标准、不定日程。
+Project-B / Project-C 推广按已确认顺序与策略执行，只定标准、不定日程。
 
 ### 6.4 范围外（本次不做）
 
-- 不动 MPOC 的 `commit_msg_*.txt`（本地工作习惯，只记录卫生建议）。
+- 不动 Project-A 的 `commit_msg_*.txt`（本地工作习惯，只记录卫生建议）。
 - 不实现工具自动迁移存量内容。
 - 不做知识内容的自动化质量判定（机器只管结构）。
 - 不修改任何项目业务代码（"不改变业务"硬约束）。
@@ -232,13 +232,13 @@ ITS / PayNow 推广按已确认顺序与策略执行，只定标准、不定日�
 ## 8. 测试策略
 
 - Layer 0：新增/更新测试覆盖——v3 结构生成（init/adopt）、差距报告分级、红线检测（标准树副本/厚副本/禁止路径）、命名规范校验、knowledge changelog 校验（warning 级）、schemaVersion 3.0.0 校验、v2→v3 升级路径。
-- bootstrap 流水线：模板完整性测试（6 阶段 prompt/产物模板存在且落点指向 docs/knowledge/，不引用禁止路径）；流水线本身在 MPOC 试点后首个启用项目中做集成验证。
-- MPOC 试点：以 `validate --strict` 退出码 + 一个真实变更全流程作为集成验收。
+- bootstrap 流水线：模板完整性测试（6 阶段 prompt/产物模板存在且落点指向 docs/knowledge/，不引用禁止路径）；流水线本身在 Project-A 试点后首个启用项目中做集成验证。
+- Project-A 试点：以 `validate --strict` 退出码 + 一个真实变更全流程作为集成验收。
 
 ## 9. 实施顺序（writing-plans 阶段的输入）
 
 1. Layer 0 契约 + schema + 模板升级（含 changelog 约定入契约）
 2. 工具链（init/adopt/validate）升级 + 测试
 3. migration-guide 编写 + bootstrap 流水线模板 re-home（`templates/bootstrap/`）
-4. MPOC 试点（步骤 2–7）
-5. 试点复盘 → 修订 Layer 0 →（后续轮次）ITS → PayNow（启用 bootstrap：校验现有文档一致性 + 补缺口）
+4. Project-A 试点（步骤 2–7）
+5. 试点复盘 → 修订 Layer 0 →（后续轮次）Project-B → Project-C（启用 bootstrap：校验现有文档一致性 + 补缺口）

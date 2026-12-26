@@ -97,3 +97,23 @@ test("unsupported schema keyword fails closed", () => {
   };
   assert.throws(() => assertSchemaSupported(bad), /unsupported schema keyword 'format'/);
 });
+
+test("array-form items schema fails closed instead of being ignored", () => {
+  const bad = {
+    type: "array",
+    items: [{ type: "string" }, { type: "number" }],
+  };
+  assert.ok(collectUnsupportedSchemaKeywords(bad).some((e) => e.includes("'items'")));
+  assert.throws(() => assertSchemaSupported(bad), /unsupported schema keyword 'items'/);
+  assert.throws(() => validateAgainstSchema(["a"], bad), /unsupported schema keyword 'items'/);
+});
+
+test("schema-form additionalProperties fails closed instead of being ignored", () => {
+  const bad = {
+    type: "object",
+    additionalProperties: { type: "string" },
+  };
+  assert.ok(collectUnsupportedSchemaKeywords(bad).some((e) => e.includes("'additionalProperties'")));
+  assert.throws(() => assertSchemaSupported(bad), /unsupported schema keyword 'additionalProperties'/);
+  assert.throws(() => validateAgainstSchema({ x: 1 }, bad), /unsupported schema keyword 'additionalProperties'/);
+});

@@ -52,7 +52,7 @@ function formatText(report) {
 
   const codes = new Set(findings.map((f) => f.code));
   if (!report.ok) {
-    if (codes.has("SCHEMA") || codes.has("MISSING_REQUIRED")) {
+    if (codes.has("SCHEMA_VERSION_V2")) {
       lines.push("next: v2 → v3 upgrade steps — contract/migration-guide.md");
     }
     if (report.ok === false && errors.length === 0 && warnings.length > 0) {

@@ -29,7 +29,9 @@ export function parseProjectYaml(text) {
 
 function parseValue(raw) {
   const s = raw.trim();
-  if (s.startsWith('"') && s.endsWith('"')) return s.slice(1, -1);
+  if (s.startsWith('"') && s.endsWith('"')) {
+    return s.slice(1, -1).replace(/\\(["\\])/g, "$1");
+  }
   if (s.startsWith("[") && s.endsWith("]")) {
     return s
       .slice(1, -1)

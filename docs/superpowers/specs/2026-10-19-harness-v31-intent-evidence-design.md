@@ -88,5 +88,5 @@
 ## 4. 兼容性
 
 - 消费项目：无需任何改动；新能力全部 optional；
-- 存量 strict 0 warning 项目（ITS/PayNow/MPOC）：新增检查 opt-in 触发，状态不变；
+- 存量 strict 0 warning 项目（Project-B/Project-C/Project-A）：新增检查 opt-in 触发，状态不变；
 - v2 → v3 迁移指南不受影响；本版不产生新的迁移路径。

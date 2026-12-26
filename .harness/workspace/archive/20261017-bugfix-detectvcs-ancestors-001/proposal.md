@@ -4,7 +4,7 @@
 
 ## Why
 
-ITS 迁移发现（ITS 复盘 §4-1）：SVN 工作副本根在祖先目录（`D:\document\svn\posp`）时，项目根无 `.svn` → `detectVcs` 误判 `vcs: git`。PayNow（同为 posp 子目录）必然复现；当前只能 `--vcs svn` 显式绕过。
+Project-B 迁移发现（Project-B 复盘 §4-1）：SVN 工作副本根在祖先目录（`<svn-workspace>`）时，项目根无 `.svn` → `detectVcs` 误判 `vcs: git`。Project-C（同为 `<svn-workspace>` 子目录）必然复现；当前只能 `--vcs svn` 显式绕过。
 
 ## What Changes
 
@@ -14,7 +14,7 @@ ITS 迁移发现（ITS 复盘 §4-1）：SVN 工作副本根在祖先目录（`D
 ## Out of Scope
 
 - adoption-contract §4.1 补记 r16392 实证（另项处理）。
-- PayNow 迁移执行（本变更完成后启动）。
+- Project-C 迁移执行（本变更完成后启动）。
 
 ## 验收标准
 

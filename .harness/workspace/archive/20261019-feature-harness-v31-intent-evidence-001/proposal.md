@@ -48,5 +48,5 @@ additive 约定层升级 **3.0.2 → 3.1.0**（`schemaVersion` 保持 `3.0.0`：
 ## Impact
 
 - 消费项目：零强制改动；采用 AC/charter/explore/retro 均为可选；
-- 存量 strict 校验：新增 warning 仅 opt-in 触发，不影响 ITS/PayNow/MPOC 的 0 warning 状态；
+- 存量 strict 校验：新增 warning 仅 opt-in 触发，不影响 Project-B/Project-C/Project-A 的 0 warning 状态；
 - 工具：`validate.mjs` 新增一个 flag 与两类检查，无第三方依赖。

@@ -19,7 +19,7 @@ test("detectVcs: nested project inside SVN working copy root detects svn", () =>
   const tmp = tmpDir();
   try {
     fs.mkdirSync(path.join(tmp, ".svn")); // WC root marker (SVN 1.7+ layout)
-    const proj = mkdirs(tmp, "branches/20260810_PayNow");
+    const proj = mkdirs(tmp, "branches/release-2026-project-c");
     assert.deepEqual(detectVcs(proj), { vcs: "svn" });
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });

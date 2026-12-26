@@ -41,3 +41,38 @@ test("signature dirs nested deeper in docs/ are still detected", () => {
   assert.ok(codes(val.report, "error").includes("REDLINE_STANDARDS_TREE"));
   fs.rmSync(tmp, { recursive: true, force: true });
 });
+
+test("copy outside docs/ (repo root, vendor, .harness) is still detected", () => {
+  for (const parent of [".", "vendor/standards", ".harness/standards"]) {
+    const tmp = makeV3Project("aes-tree-root-");
+    for (const d of SIG) fs.mkdirSync(path.join(tmp, parent, d), { recursive: true });
+    const val = validate(tmp);
+    assert.equal(val.status, 1, `${parent}: ${val.stdout}`);
+    const hit = val.report.findings.find((f) => f.code === "REDLINE_STANDARDS_TREE");
+    assert.ok(hit, `${parent} not detected`);
+    assert.equal(hit.path, parent === "." ? "." : parent);
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("renamed signature variants (rules-v1, skills_v2, checks-old) are detected", () => {
+  const tmp = makeV3Project("aes-tree-var-");
+  for (const d of ["rules-v1", "skills_v2", "checks-old"]) {
+    fs.mkdirSync(path.join(tmp, "docs", "harness-v2", d), { recursive: true });
+  }
+  const val = validate(tmp);
+  assert.equal(val.status, 1, val.stdout);
+  assert.ok(codes(val.report, "error").includes("REDLINE_STANDARDS_TREE"));
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test("only docs/_legacy subtree is exempt; docs/legacy and docs/_legacy_note are not", () => {
+  for (const parent of ["docs/legacy/harness", "docs/_legacy_note/harness"]) {
+    const tmp = makeV3Project("aes-tree-notleg-");
+    for (const d of SIG) fs.mkdirSync(path.join(tmp, parent, d), { recursive: true });
+    const val = validate(tmp);
+    assert.equal(val.status, 1, `${parent}: ${val.stdout}`);
+    assert.ok(codes(val.report, "error").includes("REDLINE_STANDARDS_TREE"), parent);
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});

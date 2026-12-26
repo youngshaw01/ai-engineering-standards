@@ -1,18 +1,18 @@
-# 结构规则（ST）v1.0
+# 结构规则（ST）v1.1
 
-> 版本 1.0 · 2026-10-30 · 冻结于评审修订后 · 母版，项目覆盖层可覆盖
+> 版本 1.1 · 2026-12-17 · 母版，项目覆盖层可覆盖（1.0 初始 2026-10-30；1.1 模块映射通用化）
 
 ## 适用范围与级别
 
 ### 模块识别
 
-审核开始前必须先判定对象所属模块，模块代号：`svc`=acquire-service、`dao`=acquire-dao、`ctl`=controller、`lsn`=listener/event。
+审核开始前必须先判定对象所属模块，模块代号：`svc`=业务服务模块、`dao`=数据访问模块、`ctl`=接口/控制层模块、`lsn`=事件监听模块。项目实际模块名以覆盖层 `docs/rules/detail/java-structure.md` 中声明的 `模块映射:` 为准；未声明时按包名与类名默认约定判定。
 
 | 审核对象 | 模块代号 | 判定依据 |
 |---|---|---|
-| `*ServiceImpl` / `*Service`（业务服务） | svc | 模块 `acquire-service`，包名含 `service` |
-| `*Dao` / `*DaoImpl` / Mapper | dao | 模块 `acquire-dao` |
-| `*Controller` / 请求入口类 | ctl | `acquire-manage` / `acquire-merchant` 的 controller 包 |
+| `*ServiceImpl` / `*Service`（业务服务） | svc | 默认：包名含 `service` 或所在模块为项目 service 模块 |
+| `*Dao` / `*DaoImpl` / Mapper | dao | 默认：包名含 `dao` / `mapper`，或所在模块为项目 DAO 模块 |
+| `*Controller` / 请求入口类 | ctl | 默认：controller 包；多模块项目按实际 controller 归属 |
 | `*Listener` / `@EventListener` / `@TransactionalEventListener` / `@Async` 事件处理方法 | lsn | 包名含 `listener`，或方法为事件处理入口 |
 
 一个文件同时包含多类对象时，按被审方法所在类的角色判定，并在报告中写明。
@@ -72,7 +72,7 @@
 
 - 判定：service 是否反向依赖 controller/web 层；底层模块是否依赖上层模块
 - 说明：必须以项目真实模块依赖为准，不预设结论
-- 反例：`acquire-dao` 引用 `acquire-service` 的类
+- 反例：`dao` 模块引用 `svc` 模块的类（底层模块反向依赖上层模块）
 - 正例：controller → service → dao 单向
 - 常见误报：同层模块间通过 bean 包共享 DTO（项目既有范式，不算反转）
 

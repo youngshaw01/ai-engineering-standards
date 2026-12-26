@@ -1,6 +1,6 @@
 # Proposal — {{CHANGE_ID}}
 
-> 状态：draft | accepted | implemented | archived · 创建日期：{{DATE}}
+> 状态：draft | accepted | blocked (NEEDS_DECISION) | implemented | archived · 创建日期：{{DATE}}
 
 ## Why
 
@@ -24,3 +24,11 @@
 ## Impact
 
 （受影响的模块 / 接口 / 依赖 / 系统）
+
+## 阻塞说明（仅 `blocked (NEEDS_DECISION)` 时填写）
+
+> 遇到契约 §4.3 停止条件时填写并停下等待人工决策；解除后状态恢复 `accepted`，保留本段历史。
+
+- 待决问题：
+- 已尝试 / 证据：
+- 建议选项：

@@ -17,6 +17,18 @@
    - **不要**让它直接跳到阶段 3 或一次性生成全部文档。
 4. 每个阶段验收通过后再继续；完成后人工审定 `docs/knowledge/_audit.md` 与产物质量。
 
+## 最小启动卡（小仓库精简路径）
+
+适用：入口数量少、业务域少（通常 ≤3 个）且技术栈单一的小仓库；不降低证据标准，只为减少首轮上手阅读量。
+
+1. 创建变更单元 `.harness/workspace/changes/docs-knowledge-bootstrap-{NNN}/`，将 `workflow/STATUS.template.md` 复制为 `STATUS.md`。
+2. 将 `artifacts/` 下模板实例化到 `docs/knowledge/`（`README`、`_manifest.yaml`、`_pending.md`、`_audit.md`）。
+3. 把 `prompts/COORDINATOR.md` 交给有仓库权限的 Agent，并声明采用**精简路径**：`00 → 01+02（合并验收）→ 03 → 04（并入 03 末尾）→ 05 → 06 → 07`。
+4. 合并验收时，被合并阶段的 `workflow/quality-gates.md` 清单**仍须逐项全部满足**（G1+G2 均勾选后才进入阶段 3）；G6 独立审计与 `07-finalize` 不可省略。
+
+**可合并验收阶段**：G1 Recon + G2 能力地图可合并为一次验收（仍分别产出清单与计数勾稽）；G4 横切文档可并入 G3 领域文档末尾统一验收（小仓库允许单份横切文档）。
+**不可合并**：G0 准备、G3 领域文档（证据与调用链）、G5 索引（链接与 pending 全量索引）、G6 独立审计、Final 交付收尾；任何阶段都不得一次性生成全部知识库。
+
 ## 包含内容
 
 | 路径 | 用途 |
